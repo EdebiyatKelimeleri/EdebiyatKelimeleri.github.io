@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Türk Dili ve Edebiyatı — Söz Varlığı Arşivi (9, 10, 11. Sınıf)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Başlık -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">S</div>
+          <div>
+            <p class="brand-eyebrow">MEB Türk Dili ve Edebiyatı Ders Kitapları</p>
+            <h1 class="brand-title">Söz Varlığı Arşivi</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-primary" id="btnAddWord">
+            <span class="btn-icon" aria-hidden="true">+</span>
+            <span>Kelime Ekle</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnStartQuiz">
+            <span>Hızlı Test</span>
+          </button>
+          <div class="dropdown-wrap">
+            <button type="button" class="btn btn-ghost" id="btnDataMenu" aria-expanded="false" aria-controls="dataMenu">
+              <span>Veri / Yedek</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" id="dataMenu" hidden>
+              <button type="button" class="dropdown-item" id="btnExportJson">JSON Olarak İndir</button>
+              <button type="button" class="dropdown-item" id="btnImportJson">JSON İçe Aktar</button>
+              <button type="button" class="dropdown-item" id="btnPrint">Sayfayı Yazdır</button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item danger" id="btnResetDefault">Varsayılana Sıfırla</button>
+            </div>
+            <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+          </div>
+          <button type="button" class="btn btn-icon-only" id="btnThemeToggle" title="Tema Değiştir" aria-label="Açık veya koyu tema değiştir">
+            <span id="themeIcon" aria-hidden="true">☾</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Giriş & İstatistik Bandı -->
+    <section class="hero-band">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h2 class="hero-heading">Bağlama uygun kelimeler, anlamlar ve öneriler tek yerde.</h2>
+          <p class="hero-desc">
+            9., 10. ve 11. sınıf ders kitaplarındaki <strong>Söz Varlığımız</strong> ve
+            <em>“metnin bağlamına uygun kelime veya kelime grupları öneriniz”</em> etkinliklerinden derlenmiştir.
+            Kendi kelimelerinizi ekleyebilir, düzenleyebilir ve çalışma moduyla tekrar yapabilirsiniz.
+          </p>
+        </div>
+        <div class="stats-strip" id="statsStrip" aria-label="Sözlük istatistikleri">
+          <div class="stat-card">
+            <span class="stat-label">Toplam Kelime</span>
+            <strong class="stat-value" id="statTotal">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Görüntülenen</span>
+            <strong class="stat-value" id="statShown">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Öğrenilen</span>
+            <strong class="stat-value" id="statLearned">0</strong>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="learnedProgress"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ana İçerik -->
+    <main class="container main-content">
+      <!-- Sınıf Sekmeleri -->
+      <nav class="grade-tabs" id="gradeTabs" role="tablist" aria-label="Sınıf seçimi"></nav>
+
+      <!-- Arama ve Filtre Çubuğu -->
+      <section class="toolbar" aria-label="Arama ve filtreleme">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Kelime, anlam, öneri veya metin ara (örn. mûrâd, bigâne, hürriyet)..."
+            autocomplete="off"
+          />
+          <button type="button" class="search-clear" id="btnClearSearch" hidden aria-label="Aramayı temizle">×</button>
+        </div>
+
+        <div class="filters-row">
+          <label class="filter-field">
+            <span class="sr-only">Tema</span>
+            <select id="themeSelect">
+              <option value="all">Tüm Temalar</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span class="sr-only">Metin</span>
+            <select id="textSelect">
+              <option value="all">Tüm Metinler</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span class="sr-only">Etkinlik Türü</span>
+            <select id="typeSelect">
+              <option value="all">Tüm Etkinlik Türleri</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span class="sr-only">Öğrenme Durumu</span>
+            <select id="learnedSelect">
+              <option value="all">Tüm Durumlar</option>
+              <option value="unlearned">Öğrenilecekler</option>
+              <option value="learned">Öğrendiklerim</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span class="sr-only">Sıralama</span>
+            <select id="sortSelect">
+              <option value="book">Kitap Sırası</option>
+              <option value="az">Alfabetik (A → Z)</option>
+              <option value="za">Alfabetik (Z → A)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="toolbar-bottom">
+          <div class="view-switcher" role="group" aria-label="Görünüm modu">
+            <button type="button" class="view-btn active" data-view="cards" id="viewCards">Kartlar</button>
+            <button type="button" class="view-btn" data-view="table" id="viewTable">Tablo</button>
+            <button type="button" class="view-btn" data-view="study" id="viewStudy">Çalışma Modu</button>
+          </div>
+
+          <div class="study-controls" id="studyControls" hidden>
+            <button type="button" class="btn btn-sm btn-secondary" id="btnRevealAll">Tüm Anlamları Göster</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnHideAll">Tümünü Gizle</button>
+          </div>
+
+          <button type="button" class="btn btn-sm btn-ghost" id="btnResetFilters" hidden>Filtreleri Temizle</button>
+        </div>
+      </section>
+
+      <!-- Kelime Listesi / Kartlar / Tablo -->
+      <section id="vocabularyContainer" class="vocab-grid" aria-live="polite"></section>
+
+      <!-- Boş Durum -->
+      <section id="emptyState" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">❖</div>
+        <h3>Aramanızla eşleşen kelime bulunamadı</h3>
+        <p>Filtreleri sıfırlayabilir veya yeni bir kelime ekleyerek arşivi genişletebilirsiniz.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-secondary" id="btnEmptyReset">Filtreleri Temizle</button>
+          <button type="button" class="btn btn-primary" id="btnEmptyAdd">+ Yeni Kelime Ekle</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Türk Dili ve Edebiyatı Ders Kitapları Söz Varlığı Arşivi — Değişiklikler tarayıcınızda otomatik olarak saklanır.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Kelime Ekleme / Düzenleme Modalı -->
+  <div class="modal-backdrop" id="wordModal" hidden role="dialog" aria-modal="true" aria-labelledby="wordModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="wordModalTitle">Yeni Kelime Ekle</h2>
+        <button type="button" class="modal-close" id="btnCloseWordModal" aria-label="Pencereyi kapat">×</button>
+      </div>
+      <form id="wordForm" class="modal-form">
+        <input type="hidden" id="editWordId" />
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="inputGrade">Sınıf *</label>
+            <select id="inputGrade" required>
+              <option value="9">9. Sınıf</option>
+              <option value="10">10. Sınıf</option>
+              <option value="11">11. Sınıf</option>
+              <option value="12">12. Sınıf</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="inputPage">Sayfa</label>
+            <input type="text" id="inputPage" placeholder="Örn. s. 25" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputWord">Kelime veya Kelime Grubu *</label>
+          <input type="text" id="inputWord" required placeholder="Örn. mûrâd (murat), kafa yormak..." />
+        </div>
+
+        <div class="form-group">
+          <label for="inputMeaning">Anlamı *</label>
+          <textarea id="inputMeaning" rows="3" required placeholder="Kelimenin TDK veya metindeki bağlam anlamını yazınız..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="inputSuggestions">Bağlama Uygun Kelime / Kelime Grubu Önerileri</label>
+          <input type="text" id="inputSuggestions" placeholder="Virgülle ayırınız: amaç, maksat, istek" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="inputTheme">Tema / Ünite</label>
+            <input type="text" id="inputTheme" placeholder="Örn. 1. Tema: Bir Diyeceğim Var!" />
+          </div>
+
+          <div class="form-group">
+            <label for="inputTextTitle">Metin Adı</label>
+            <input type="text" id="inputTextTitle" placeholder="Örn. Karagöz Oyunu (Yazıcı)" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputExerciseType">Etkinlik Türü</label>
+          <select id="inputExerciseType">
+            <option value="Bağlama Uygun Öneri">Bağlama Uygun Öneri</option>
+            <option value="Bağlamdan Anlam Tahmini">Bağlamdan Anlam Tahmini</option>
+            <option value="Bağlamda Anlam Eşleştirme">Bağlamda Anlam Eşleştirme</option>
+            <option value="Bağlamdan Anlam Seçme">Bağlamdan Anlam Seçme</option>
+            <option value="Deyim Eşleştirme">Deyim Eşleştirme</option>
+            <option value="Eş Anlam ve Sözlük Anlamı">Eş Anlam ve Sözlük Anlamı</option>
+            <option value="Kişisel Not">Kişisel Not</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="inputContext">Metinde Geçtiği Cümle / Dize</label>
+          <textarea id="inputContext" rows="2" placeholder="İsteğe bağlı: Kelimenin parçada geçtiği cümleyi yazabilirsiniz..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelWordModal">Vazgeç</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveWord">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hızlı Test (Quiz) Modalı -->
+  <div class="modal-backdrop" id="quizModal" hidden role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+    <div class="modal-panel modal-quiz">
+      <div class="modal-header">
+        <div>
+          <h2 id="quizModalTitle">Hızlı Kelime Testi</h2>
+          <p class="quiz-subtitle" id="quizSubtitle"></p>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseQuizModal" aria-label="Testi kapat">×</button>
+      </div>
+      <div id="quizBody" class="quiz-body"></div>
+    </div>
+  </div>
+
+  <!-- Bildirim (Toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
